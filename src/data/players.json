@@ -1,11 +1,11 @@
 [
-  {"name": "Birdo", "emoji": "💅", "color": "#ff6fb5"},
-  {"name": "The King", "emoji": "👑", "color": "#ffc928"},
-  {"name": "Swanson", "emoji": "🙈", "color": "#ff8c42"},
-  {"name": "Dylan", "emoji": "🐸", "color": "#3ccf6e"},
-  {"name": "Noah", "emoji": "🦖", "color": "#22c3b5"},
-  {"name": "Wesley", "emoji": "🍄", "color": "#ff5a5a"},
-  {"name": "Evan", "emoji": "💰", "color": "#4b8bff"},
-  {"name": "Mercy", "emoji": "🥫", "color": "#a66cff"},
-  {"name": "Sabrina", "emoji": "🐻", "color": "#c08457"}
+  {"name": "Birdo", "emoji": "💅", "color": "#ee7fac"},
+  {"name": "The King", "emoji": "👑", "color": "#f2a600"},
+  {"name": "Swanson", "emoji": "🙈", "color": "#f47230"},
+  {"name": "Dylan", "emoji": "🐸", "color": "#008a17"},
+  {"name": "Noah", "emoji": "🦖", "color": "#00b894"},
+  {"name": "Wesley", "emoji": "🍄", "color": "#ec4647"},
+  {"name": "Evan", "emoji": "💰", "color": "#257de0"},
+  {"name": "Mercy", "emoji": "🥫", "color": "#6a4ce2"},
+  {"name": "Sabrina", "emoji": "🐻", "color": "#9c2f8a"}
 ]

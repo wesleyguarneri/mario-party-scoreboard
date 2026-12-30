@@ -147,8 +147,8 @@ a { color: inherit; }
 
 /* ─── BUTTONS: nav, sort, back ────────────────────────────────────────────── */
 
-/* main menu: two big tabs, always side by side */
-.nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* main menu: big tabs, always side by side */
+.nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .nav-tab {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--display); font-size: 1.3rem; letter-spacing: 1px;
@@ -170,8 +170,14 @@ a { color: inherit; }
   border-color: var(--ink);
   box-shadow: 0 5px 0 rgba(0,0,0,0.45);
 }
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   .nav-tab { font-size: 1.05rem; padding: 12px 6px 10px; gap: 6px; }
+}
+/* on phones, icon above the label so three tabs fit in a row */
+@media (max-width: 540px) {
+  .nav { gap: 8px; }
+  .nav-tab { flex-direction: column; gap: 2px; font-size: .9rem; padding: 9px 4px 7px; border-radius: 14px; }
+  .nav-tab span:first-child { font-size: 1.2rem; }
 }
 
 .btn {
@@ -534,3 +540,77 @@ a.pill:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
   font-size: 1.05rem;
   color: var(--muted);
 }
+
+/* ─── WINS CHART ──────────────────────────────────────────────────────────── */
+
+.chart-card { padding: 18px 18px 14px; }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--body); font-size: .85rem; font-weight: 800;
+  color: var(--ink);
+  background: var(--tint);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 3px 10px 3px 9px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+.legend-item:hover, .legend-item.on { border-color: var(--ink); }
+.legend-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.legend-item.off { opacity: .5; text-decoration: line-through; }
+.legend-item.locked { background: #fbe6a2; border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.legend-count {
+  font-family: var(--display); font-size: .85rem;
+  color: var(--muted);
+}
+.line-key { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+
+.chart-wrap { position: relative; outline: none; touch-action: pan-y; }
+.chart-wrap:focus-visible { box-shadow: 0 0 0 3px var(--blue); border-radius: 8px; }
+.chart-svg { display: block; overflow: visible; }
+.grid-line { stroke: #ece4d2; stroke-width: 1; }
+.axis-line { stroke: #cfc5ae; stroke-width: 1; }
+.tick { font-family: var(--body); font-size: 11px; font-weight: 800; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.axis-title { font-family: var(--body); font-size: 10px; font-weight: 900; letter-spacing: 2px; fill: var(--muted); }
+.crosshair { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.dot { stroke: var(--paper); stroke-width: 2; }
+.end-label { font-family: var(--body); font-size: 12px; font-weight: 800; fill: var(--ink); }
+.end-label.on { font-weight: 900; }
+.label-leader { stroke-width: 1.5; fill: none; opacity: .7; }
+
+.chart-tip {
+  position: absolute;   /* left/top/transform set inline so it follows the pointer */
+  min-width: 130px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+  padding: 8px 10px;
+  font-size: .8rem;
+  z-index: 2;
+}
+.tip-head { font-size: .7rem; font-weight: 900; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+.tip-focus { display: flex; flex-direction: column; margin-top: 3px; }
+.tip-focus strong { font-family: var(--display); font-size: 1.35rem; font-weight: 400; line-height: 1.1; }
+.tip-focus span { font-weight: 900; }
+.chart-note { margin-top: 10px; font-size: .78rem; font-weight: 700; color: var(--muted); text-align: center; }
+
+.chart-table { margin-top: 12px; border-top: 1px solid var(--tint); padding-top: 10px; }
+.chart-table summary {
+  cursor: pointer; text-align: center;
+  font-family: var(--display); font-size: .95rem; letter-spacing: .5px; color: var(--ink);
+}
+.chart-table summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+.table-scroll { overflow-x: auto; margin-top: 10px; }
+.chart-table table { border-collapse: collapse; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--tint); white-space: nowrap; }
+.chart-table thead th { font-size: .72rem; font-weight: 900; color: var(--ink); vertical-align: bottom; }
+.chart-table tbody th { font-weight: 900; text-align: left; }
+.table-date { display: block; font-size: .65rem; color: var(--muted); }
+.chart-table td { color: var(--muted); font-weight: 700; }
+.chart-table td.won { background: #fbf0cc; color: var(--ink); font-weight: 900; border-radius: 4px; }
