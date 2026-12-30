@@ -1,24 +1,16 @@
 import { useState, useEffect } from "react";
-
-const C = {
-  red:    "#ff2a2a",
-  yellow: "#ffe44d",
-  white:  "#ffffff",
-  panel:  "rgba(6,2,24,0.85)",
-  star:   "#ffe600",
-  bg:     "linear-gradient(135deg, #0d0020 0%, #1c0040 22%, #0a1a50 50%, #001835 78%, #0d0020 100%)",
-};
+import "./scoreboard.css";
 
 const players = [
-  { name: "Birdo",    emoji: "💅", wins: [1,1,0,0,0,0] },
-  { name: "The King", emoji: "👑", wins: [0,0,1,0,0,0] },
-  { name: "Swanson",  emoji: "🙈", wins: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1] },
-  { name: "Dylan",    emoji: "🐸", wins: [0,0,0,0,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1] },
-  { name: "Noah",     emoji: "🦖", wins: [0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,1] },
-  { name: "Wesley",   emoji: "🍄", wins: [0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1] },
-  { name: "Evan",     emoji: "💰", wins: [0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,1] },
-  { name: "Mercy",    emoji: "🥫", wins: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
-  { name: "Sabrina",  emoji: "🐻", wins: [0,0,0,0,0,0,0,0,0,0] },
+  { name: "Birdo",    emoji: "💅", color: "#ff6fb5", wins: [1,1,0,0,0,0] },
+  { name: "The King", emoji: "👑", color: "#ffc928", wins: [0,0,1,0,0,0] },
+  { name: "Swanson",  emoji: "🙈", color: "#ff8c42", wins: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1] },
+  { name: "Dylan",    emoji: "🐸", color: "#3ccf6e", wins: [0,0,0,0,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1] },
+  { name: "Noah",     emoji: "🦖", color: "#22c3b5", wins: [0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,1] },
+  { name: "Wesley",   emoji: "🍄", color: "#ff5a5a", wins: [0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1] },
+  { name: "Evan",     emoji: "💰", color: "#4b8bff", wins: [0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,1] },
+  { name: "Mercy",    emoji: "🥫", color: "#a66cff", wins: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+  { name: "Sabrina",  emoji: "🐻", color: "#c08457", wins: [0,0,0,0,0,0,0,0,0,0] },
 ];
 
 const matches = [
@@ -49,7 +41,6 @@ const matches = [
 ];
 
 const rankLabels = ["1ST","2ND","3RD","4TH","5TH","6TH","7TH","8TH","9TH","10TH"];
-const rankColors = [C.star, "#e8e8e8", "#e8924a", "#c0c0c0", "#c0c0c0", "#c0c0c0", "#c0c0c0", "#c0c0c0", "#c0c0c0", "#c0c0c0"];
 
 // Every stat comes from `matches`, so the scoreboard and player pages always agree.
 const playerStats = players.map(p => {
@@ -62,19 +53,19 @@ const playerStats = players.map(p => {
 // `tiebreak` only decides who is listed first within a tie.
 const SORTS = {
   wins: {
-    label:"WINS", column:"WINS",
+    label:"WINS", column:"WINS", icon:"⭐",
     value: p => p.totalWins,
     tiebreak: (a, b) => (b.winRate ?? -1) - (a.winRate ?? -1),
     display: p => p.totalWins,
   },
   played: {
-    label:"GAMES PLAYED", column:"PLAYED",
+    label:"GAMES PLAYED", column:"PLAYED", icon:"🎲",
     value: p => p.played,
     tiebreak: (a, b) => b.totalWins - a.totalWins,
     display: p => p.played,
   },
   rate: {
-    label:"WIN RATE", column:"WIN %",
+    label:"WIN RATE", column:"WIN %", icon:"🎯",
     // Players with no games go to the bottom instead of tying with 0%.
     value: p => p.winRate ?? -1,
     tiebreak: (a, b) => b.played - a.played,
@@ -96,9 +87,6 @@ function rankPlayers(sortKey) {
 
 // Player pages show rank by wins.
 const rankedPlayers = rankPlayers("wins");
-
-const font = "'Press Start 2P', monospace";
-const vt   = "'VT323', monospace";
 
 // ─── ROUTING ─────────────────────────────────────────────────────────────────
 // Hash-based routes so the site works on any static host without server config:
@@ -129,254 +117,6 @@ function useRoute() {
   return parseRoute(hash);
 }
 
-// ─── SHARED UI ───────────────────────────────────────────────────────────────
-
-const panelStyle = {
-  background: C.panel,
-  border:`3px solid ${C.yellow}`,
-  boxShadow:`0 0 0 2px ${C.red}, 0 0 30px rgba(255,228,77,0.2)`,
-  borderRadius:4,
-  backdropFilter:"blur(10px)",
-};
-
-const sectionTitleStyle = {
-  fontFamily:font, fontSize:".65rem",
-  color: C.yellow,
-  textShadow:`2px 2px 0 ${C.red}, 0 0 16px rgba(255,228,77,0.45)`,
-  letterSpacing:2, marginBottom:14,
-};
-
-function GlobalStyles() {
-  return (
-    <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-
-      @keyframes twinkle {
-        from { opacity:.65; text-shadow: 0 0 10px #ffe600; }
-        to   { opacity:1;   text-shadow: 0 0 28px #ffe600, 0 0 50px #fff9; }
-      }
-      @keyframes fadeDown {
-        from { opacity:0; transform:translateY(-20px); }
-        to   { opacity:1; transform:translateY(0); }
-      }
-      @keyframes rowIn {
-        from { opacity:0; transform:translateX(-16px); }
-        to   { opacity:1; transform:translateX(0); }
-      }
-      @keyframes pulse {
-        0%,100% { opacity:.5;  transform:scale(1); }
-        50%     { opacity:.75; transform:scale(1.06); }
-      }
-
-      .header-anim { animation: fadeDown .55s both; }
-      .board-anim  { animation: fadeDown .6s .12s both; }
-      .log-anim    { animation: fadeDown .6s .3s both; }
-      .row-anim    { animation: rowIn .45s both; }
-      .orb1 { animation: pulse 6s ease-in-out infinite; }
-      .orb2 { animation: pulse 8s ease-in-out 2s infinite; }
-      .orb3 { animation: pulse 7s ease-in-out 4s infinite; }
-
-      tr:hover td { background: rgba(255,228,77,0.07) !important; }
-      .player-row { cursor: pointer; }
-      .player-link { color: inherit; text-decoration: none; }
-      .player-link:hover, .player-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-      .player-link:focus-visible { outline: 2px solid ${C.yellow}; outline-offset: 3px; }
-
-      /* Every match row is the same fixed height: the winner block is one line,
-         and players always sit in a 2-row grid that adds columns rather than rows,
-         with long names cut off with "…". */
-      .match-row {
-        display: flex; align-items: center; gap: 14px;
-        height: 80px;
-        background: ${C.panel};
-        backdrop-filter: blur(8px);
-        border: 2px solid rgba(255,255,255,0.1);
-        border-radius: 4px; padding: 0 14px;
-        transition: border-color .2s, box-shadow .2s;
-      }
-      .match-row:hover {
-        border-color: rgba(255,228,77,0.6);
-        box-shadow: 0 0 20px rgba(255,228,77,0.2);
-      }
-      .match-row-winner { flex: 0 0 190px; min-width: 0; }
-      .match-row-winner-name { overflow: hidden; text-overflow: ellipsis; }
-      .match-row-players {
-        flex: 1 1 0; min-width: 0;
-        display: grid;
-        grid-template-rows: repeat(2, 24px);
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
-        gap: 4px;
-        border-left: 1px solid rgba(255,255,255,0.08); padding-left: 14px;
-      }
-      @media (max-width: 540px) {
-        .match-row {
-          flex-direction: column; align-items: stretch; justify-content: center; gap: 10px;
-          height: 140px; padding: 0 12px;
-        }
-        .match-row-winner { flex: 0 0 auto; }
-        .match-row-players {
-          flex: 0 0 auto;
-          border-left: none; padding-left: 0;
-          border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;
-        }
-      }
-      .pill {
-        font-family: ${vt}; font-size: 1rem; line-height: 20px; color: #8888bb;
-        display: block; height: 24px; min-width: 0;
-        padding: 1px 7px; border-radius: 2px;
-        border: 1px solid rgba(255,255,255,0.07);
-        background: rgba(255,255,255,0.03);
-        text-decoration: none;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        transition: all .15s;
-      }
-      a.pill:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
-      .winner-pill {
-        color: ${C.yellow} !important;
-        border-color: rgba(255,228,77,0.55) !important;
-        background: rgba(255,228,77,0.1) !important;
-        text-shadow: 0 0 6px rgba(255,228,77,0.5);
-      }
-      .self-pill {
-        color: #7dd4ff !important;
-        border-color: rgba(125,212,255,0.5) !important;
-        background: rgba(125,212,255,0.08) !important;
-      }
-
-      .sort-btn {
-        font-family: ${font}; font-size: .4rem; letter-spacing: 1px;
-        color: #aaaadd; background: rgba(6,2,24,0.6);
-        padding: 8px 10px; border: 2px solid rgba(255,255,255,0.1); border-radius: 3px;
-        cursor: pointer; transition: color .15s, border-color .15s, background .15s;
-      }
-      .sort-btn:hover { color: #fff; border-color: rgba(255,228,77,0.4); }
-      .sort-btn:focus-visible { outline: 2px solid ${C.yellow}; outline-offset: 2px; }
-      .sort-btn.active {
-        color: ${C.yellow}; border-color: ${C.yellow};
-        background: rgba(255,228,77,0.1);
-        text-shadow: 0 0 8px rgba(255,228,77,0.5);
-      }
-
-      .nav-link {
-        font-family: ${font}; font-size: .48rem; letter-spacing: 1px;
-        color: #aaaadd; text-decoration: none;
-        padding: 10px 14px; border: 2px solid transparent; border-radius: 3px;
-        transition: color .15s, border-color .15s, background .15s;
-        white-space: nowrap;
-      }
-      .nav-link:hover, .nav-link:focus-visible { color: #fff; border-color: rgba(255,228,77,0.4); outline: none; }
-      .nav-link.active {
-        color: ${C.yellow};
-        border-color: ${C.yellow};
-        background: rgba(255,228,77,0.1);
-        text-shadow: 0 0 8px rgba(255,228,77,0.5);
-      }
-    `}</style>
-  );
-}
-
-function Shell({ children }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 50);
-    return () => clearTimeout(t);
-  }, []);
-
-  return (
-    <div style={{
-      background: C.bg,
-      minHeight: "100vh",
-      width: "100%",
-      fontFamily: font,
-      color: C.white,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      padding: "24px 16px 48px",
-      opacity: visible ? 1 : 0,
-      transition: "opacity .35s",
-      position: "relative",
-      overflow: "hidden",
-    }}>
-      {/* nebula orbs */}
-      <div style={{ position:"absolute", inset:0, pointerEvents:"none", zIndex:0 }}>
-        <div className="orb1" style={{
-          position:"absolute", top:"-12%", left:"-8%",
-          width:"55%", height:"55%", borderRadius:"50%",
-          background:"radial-gradient(circle, rgba(150,0,255,0.22) 0%, transparent 68%)",
-        }} />
-        <div className="orb2" style={{
-          position:"absolute", bottom:"-8%", right:"-6%",
-          width:"52%", height:"52%", borderRadius:"50%",
-          background:"radial-gradient(circle, rgba(0,100,255,0.2) 0%, transparent 68%)",
-        }} />
-        <div className="orb3" style={{
-          position:"absolute", top:"40%", left:"48%",
-          width:"38%", height:"38%", borderRadius:"50%",
-          background:"radial-gradient(circle, rgba(255,20,80,0.12) 0%, transparent 68%)",
-        }} />
-      </div>
-
-      <div style={{ position:"relative", zIndex:1, width:"100%", display:"flex", flexDirection:"column", alignItems:"center" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function NavMenu({ page }) {
-  const items = [
-    { href:"#/",        label:"🏆 SCOREBOARD",    active: page === "home" },
-    { href:"#/matches", label:"⭐ MATCH HISTORY", active: page === "matches" },
-  ];
-  return (
-    <nav aria-label="Main menu" style={{
-      width:"100%", maxWidth:620, marginBottom:28,
-      display:"flex", justifyContent:"center", flexWrap:"wrap", gap:8,
-      padding:6,
-      background:"rgba(6,2,24,0.6)",
-      border:"2px solid rgba(255,255,255,0.08)",
-      borderRadius:4,
-    }}>
-      {items.map(it => (
-        <a key={it.href} href={it.href}
-           className={`nav-link${it.active ? " active" : ""}`}
-           aria-current={it.active ? "page" : undefined}>
-          {it.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
-function PageHeader({ subtitle }) {
-  return (
-    <div className="header-anim" style={{ textAlign:"center", marginBottom:28 }}>
-      <div style={{ fontSize:"1.4rem", letterSpacing:6, marginBottom:12, animation:"twinkle 1.8s infinite alternate" }}>
-        ⭐ ⭐ ⭐ ⭐ ⭐
-      </div>
-      <h1 style={{
-        fontSize:"clamp(.9rem,3vw,1.65rem)",
-        color: C.yellow,
-        textShadow:`3px 3px 0 ${C.red}, 6px 6px 0 #000b, 0 0 30px rgba(255,228,77,0.45)`,
-        lineHeight:1.7, letterSpacing:2,
-      }}>
-        MARIO PARTY<br/>SCOREBOARD
-      </h1>
-      <div style={{
-        fontFamily:vt, fontSize:"1.4rem",
-        color:"#7dd4ff",
-        textShadow:"0 0 14px rgba(125,212,255,0.7)",
-        marginTop:12, letterSpacing:3,
-      }}>
-        {subtitle}
-      </div>
-    </div>
-  );
-}
-
 // ─── DATES ───────────────────────────────────────────────────────────────────
 // Dates are stored as "YYYY-MM-DD" and split by hand: `new Date("2026-04-02")`
 // is read as UTC midnight, which shows as the previous day in US time zones.
@@ -391,39 +131,108 @@ function splitDate(date) {
 const formatDate  = date => { const { y, m, d } = splitDate(date); return `${MONTHS[m-1]} ${d}, ${y}`; };
 const formatMonth = date => { const { y, m } = splitDate(date); return `${MONTHS_LONG[m-1]} ${y}`; };
 
-// ─── MATCH TIMELINE ──────────────────────────────────────────────────────────
 
-const LINE_X = 11;   // centre of the timeline rail, in px from the left edge
-const GUTTER = 34;   // space reserved left of each row for the rail + node
+// ─── SHARED UI ───────────────────────────────────────────────────────────────
+
+const PLAYER_BY_NAME = Object.fromEntries(players.map(p => [p.name, p]));
+const colorOf = name => PLAYER_BY_NAME[name]?.color ?? "#3d7bff";
+
+function Avatar({ name, emoji, size = "md" }) {
+  return (
+    <span className={`avatar avatar-${size}`} style={{ "--c": colorOf(name) }} aria-hidden="true">
+      {emoji}
+    </span>
+  );
+}
+
+function Shell({ children }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 30);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <div className={`app${ready ? " ready" : ""}`}>
+      {/* soft glows over the background gradient */}
+      <div className="glows" aria-hidden="true">
+        <span className="glow g1" /><span className="glow g2" /><span className="glow g3" />
+      </div>
+      <div className="column">{children}</div>
+    </div>
+  );
+}
+
+function PageHeader({ subtitle }) {
+  return (
+    <header className="header pop">
+      <h1 className="title">
+        <span className="title-top">MARIO PARTY</span>
+        <span className="title-bottom">SCOREBOARD</span>
+      </h1>
+      <div><span className="subtitle">{subtitle}</span></div>
+    </header>
+  );
+}
+
+function NavMenu({ page }) {
+  const items = [
+    { href:"#/",        label:"🏆 Scoreboard",    active: page === "home" },
+    { href:"#/matches", label:"🎲 Match History", active: page === "matches" },
+  ];
+  return (
+    <nav aria-label="Main menu" className="nav pop pop-d1">
+      {items.map(it => (
+        <a key={it.href} href={it.href}
+           className={`btn${it.active ? " active" : ""}`}
+           aria-current={it.active ? "page" : undefined}>
+          {it.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function SectionTitle({ icon, children, count }) {
+  return (
+    <h2 className="section-title">
+      <span aria-hidden="true">{icon}</span>
+      {children}
+      {count !== undefined && <span className="count">{count}</span>}
+    </h2>
+  );
+}
+
+function EmptyNote({ children }) {
+  return <div className="card empty-note">{children}</div>;
+}
+
+// ─── MATCH TIMELINE ──────────────────────────────────────────────────────────
 
 // `highlight` is the name of the player whose page we're on, if any.
 function MatchRow({ match: m, highlight }) {
   const won = highlight && m.winner === highlight;
   const players = [...m.players].sort((a,b) => a.name.localeCompare(b.name));
   return (
-    <div className="match-row">
+    <div className={`card match-row${won ? " won" : ""}`}>
       {/* LEFT: winner */}
       <div className="match-row-winner">
-        <div style={{
-          fontFamily:font, fontSize:".38rem", color:"#7777aa", letterSpacing:1,
-          display:"flex", gap:8, marginBottom:6, whiteSpace:"nowrap", overflow:"hidden",
-        }}>
-          <span>MATCH {m.num}</span>
-          <time dateTime={m.date} style={{ color:"#7dd4ff" }}>{formatDate(m.date)}</time>
+        <div className="match-meta">
+          <span>Match {m.num}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={m.date}>{formatDate(m.date)}</time>
           {highlight && (
-            <span style={{ color: won ? C.yellow : "#ff6b6b" }}>{won ? "WIN" : "LOSS"}</span>
+            <span className={`result ${won ? "win" : "loss"}`}>{won ? "Win" : "Loss"}</span>
           )}
         </div>
-        <div style={{
-          fontFamily:vt, fontSize:"1.4rem", lineHeight:1,
-          color: C.yellow,
-          textShadow:`1px 1px 0 ${C.red}, 0 0 10px rgba(255,228,77,0.4)`,
-          whiteSpace:"nowrap",
-        }} className="match-row-winner-name">
-          🏆 {m.emoji}{" "}
-          {m.winner === highlight
-            ? m.winner.toUpperCase()
-            : <a href={playerHref(m.winner)} className="player-link">{m.winner.toUpperCase()}</a>}
+        <div className="match-winner">
+          <Avatar name={m.winner} emoji={m.emoji} size="sm" />
+          <span className="trophy-sm" aria-label="Winner">🏆</span>
+          <span className="name">
+            {m.winner === highlight
+              ? m.winner
+              : <a href={playerHref(m.winner)} className="player-link">{m.winner}</a>}
+          </span>
         </div>
       </div>
 
@@ -432,8 +241,8 @@ function MatchRow({ match: m, highlight }) {
         {players.map(p => {
           const isW = p.name === m.winner;
           const isSelf = p.name === highlight;
-          const cls = ["pill", isW ? "winner-pill" : isSelf ? "self-pill" : ""].join(" ");
-          const label = <>{p.emoji} {p.name.toUpperCase()}</>;
+          const cls = ["pill", isW && "winner", isSelf && "self"].filter(Boolean).join(" ");
+          const label = <>{p.emoji} {p.name}</>;
           // Don't link a player's pill back to the page you're already on.
           return isSelf
             ? <span key={p.name} className={cls}>{label}</span>
@@ -444,7 +253,7 @@ function MatchRow({ match: m, highlight }) {
   );
 }
 
-// Vertical timeline, oldest match at the top, with a marker each time the month changes.
+// Vertical timeline, oldest match at the top, with a flag each time the month changes.
 function MatchTimeline({ list, highlight }) {
   const ordered = [...list].sort((a, b) => a.num - b.num);
   const items = [];
@@ -459,67 +268,27 @@ function MatchTimeline({ list, highlight }) {
   }
 
   return (
-    <div style={{ position:"relative" }}>
-      {/* the rail */}
-      <div aria-hidden="true" style={{
-        position:"absolute", top:8, bottom:8, left:LINE_X - 1.5, width:3,
-        background:`linear-gradient(${C.yellow}, ${C.red})`,
-        opacity:.55, borderRadius:2,
-      }} />
-      <ol style={{ listStyle:"none", display:"flex", flexDirection:"column", gap:10 }}>
-
-      {items.map(it => {
-        if (it.kind === "month") {
+    <div className="timeline">
+      <div className="timeline-rail" aria-hidden="true" />
+      <ol>
+        {items.map(it => {
+          if (it.kind === "month") {
+            return (
+              <li key={it.key} className="month">
+                <span className="month-label">{formatMonth(it.date)}</span>
+              </li>
+            );
+          }
+          const m = it.match;
+          const loss = highlight && m.winner !== highlight;
           return (
-            <li key={it.key} style={{ position:"relative", paddingLeft:GUTTER, marginTop:6 }}>
-              <span aria-hidden="true" style={{
-                position:"absolute", left:LINE_X - 6, top:"50%",
-                width:12, height:12, marginTop:-6,
-                background:C.red, border:`2px solid ${C.yellow}`,
-                transform:"rotate(45deg)",
-              }} />
-              <span style={{
-                fontFamily:font, fontSize:".45rem", letterSpacing:2,
-                color:"#7dd4ff", textShadow:"0 0 10px rgba(125,212,255,0.6)",
-              }}>{formatMonth(it.date)}</span>
+            <li key={it.key}>
+              <span className={`node${loss ? " loss" : ""}`} style={{ "--c": colorOf(m.winner) }} aria-hidden="true" />
+              <MatchRow match={m} highlight={highlight} />
             </li>
           );
-        }
-        const m = it.match;
-        const dim = highlight && m.winner !== highlight;
-        return (
-          <li key={it.key} style={{ position:"relative", paddingLeft:GUTTER }}>
-            {/* node on the rail, lined up with the row's centre */}
-            <span aria-hidden="true" style={{
-              position:"absolute", left:LINE_X - 7, top:"50%",
-              width:14, height:14, marginTop:-7, borderRadius:"50%",
-              background: dim ? "#1a1240" : C.yellow,
-              border:`2px solid ${dim ? "#7777aa" : C.red}`,
-              boxShadow: dim ? "none" : "0 0 10px rgba(255,228,77,0.6)",
-            }} />
-            {/* connector from node to row */}
-            <span aria-hidden="true" style={{
-              position:"absolute", left:LINE_X + 7, width:GUTTER - LINE_X - 7, top:"50%",
-              height:2, marginTop:-1,
-              background: dim ? "rgba(119,119,170,0.4)" : "rgba(255,228,77,0.5)",
-            }} />
-            <MatchRow match={m} highlight={highlight} />
-          </li>
-        );
-      })}
+        })}
       </ol>
-    </div>
-  );
-}
-
-function EmptyNote({ children }) {
-  return (
-    <div style={{
-      ...panelStyle, border:"2px solid rgba(255,255,255,0.1)", boxShadow:"none",
-      padding:"20px 16px", textAlign:"center",
-      fontFamily:vt, fontSize:"1.3rem", color:"#8888bb", letterSpacing:1,
-    }}>
-      {children}
     </div>
   );
 }
@@ -528,16 +297,11 @@ function EmptyNote({ children }) {
 
 function SortControl({ sortKey, onChange }) {
   return (
-    <div role="group" aria-label="Sort scoreboard by" style={{
-      width:"100%", maxWidth:620, marginBottom:12,
-      display:"flex", alignItems:"center", justifyContent:"flex-end", flexWrap:"wrap", gap:6,
-    }}>
-      <span style={{ fontFamily:font, fontSize:".4rem", color:"#7777aa", letterSpacing:1, marginRight:4 }}>
-        SORT BY
-      </span>
+    <div role="group" aria-label="Sort scoreboard by" className="sort-bar pop pop-d1">
+      <span className="sort-label">SORT BY</span>
       {Object.entries(SORTS).map(([key, s]) => (
         <button key={key} type="button"
-          className={`sort-btn${key === sortKey ? " active" : ""}`}
+          className={`btn btn-sm${key === sortKey ? " active" : ""}`}
           aria-pressed={key === sortKey}
           onClick={() => onChange(key)}>
           {s.label}
@@ -545,6 +309,11 @@ function SortControl({ sortKey, onChange }) {
       ))}
     </div>
   );
+}
+
+function RankBadge({ rank, none }) {
+  if (none) return <span className="rank-badge none">—</span>;
+  return <span className={`rank-badge${rank < 3 ? ` r${rank + 1}` : ""}`}>{rankLabels[rank]}</span>;
 }
 
 function HomePage({ sortKey, onSortChange }) {
@@ -558,28 +327,13 @@ function HomePage({ sortKey, onSortChange }) {
       <SortControl sortKey={sortKey} onChange={onSortChange} />
 
       {/* SCOREBOARD */}
-      <div className="board-anim" style={{
-        width:"100%", maxWidth:620,
-        background: C.panel,
-        border:`3px solid ${C.yellow}`,
-        boxShadow:`0 0 0 2px ${C.red}, 0 0 40px rgba(255,228,77,0.2), 8px 8px 0 #000c`,
-        borderRadius:4, overflow:"hidden",
-        marginBottom:28,
-        backdropFilter:"blur(10px)",
-      }}>
-        <table style={{ width:"100%", borderCollapse:"collapse" }}>
+      <div className="card board pop pop-d2">
+        <table>
           <thead>
-            <tr style={{ background:"linear-gradient(90deg, #bb0000, #ff2a2a)" }}>
-              {["#","PLAYER",sort.column].map((h, i) => (
-                <th key={i} style={{
-                  fontFamily:font, fontSize:".5rem", color:"#fff",
-                  textShadow:"1px 1px 0 #0008",
-                  padding:"13px 10px", letterSpacing:1, whiteSpace:"nowrap",
-                  borderBottom:`3px solid ${C.yellow}`,
-                  textAlign: i === 1 ? "left" : "center",
-                  paddingLeft: i === 1 ? 20 : undefined,
-                }}>{h}</th>
-              ))}
+            <tr>
+              <th>#</th>
+              <th className="left">PLAYER</th>
+              <th>{sort.column}</th>
             </tr>
           </thead>
           <tbody>
@@ -587,45 +341,26 @@ function HomePage({ sortKey, onSortChange }) {
               const empty = p.score <= 0;
               const isTop = p.rank === 0 && !empty;
               return (
-                <tr key={p.name} className="row-anim player-row"
-                  onClick={() => { window.location.hash = playerHref(p.name); }}
-                  style={{
-                    animationDelay:`${.18 + i*.08}s`,
-                    borderBottom:"2px solid rgba(255,255,255,0.06)",
-                    background: isTop ? "rgba(255,228,77,0.1)" : "transparent",
-                    transition:"background .2s",
-                  }}>
-                  <td style={{
-                    fontFamily:font, fontSize:".55rem",
-                    color: rankColors[p.rank],
-                    textShadow: p.rank===0 ? `0 0 10px ${C.star}, 0 0 22px ${C.star}` : p.rank===1 ? "0 0 6px #ddd" : "none",
-                    padding:"14px 10px", textAlign:"center", width:54,
-                  }}>{p.score < 0 ? "—" : rankLabels[p.rank]}</td>
-
-                  <td style={{ padding:"14px 10px 14px 20px" }}>
-                    <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-                      <span style={{ fontSize:"1.5rem", lineHeight:1 }}>{p.emoji}</span>
+                <tr key={p.name}
+                  className={`player-row${isTop ? " leader" : ""}`}
+                  style={{ animationDelay:`${.2 + i*.05}s` }}
+                  onClick={() => { window.location.hash = playerHref(p.name); }}>
+                  <td className="rank-cell"><RankBadge rank={p.rank} none={p.score < 0} /></td>
+                  <td className="player-cell">
+                    <div className="player-name">
+                      <Avatar name={p.name} emoji={p.emoji} />
                       {/* A real link so the row is reachable by keyboard and can open in a new tab. */}
-                      <a href={playerHref(p.name)} className="player-link"
-                        onClick={e => e.stopPropagation()}
-                        style={{
-                          fontFamily:font, fontSize:".58rem",
-                          color:"#ffffff",
-                          textShadow: isTop
-                            ? "0 0 10px rgba(255,228,77,0.6), 0 1px 3px #000a"
-                            : "0 1px 4px #000b",
-                        }}>
-                        {p.name.toUpperCase()}
+                      <a href={playerHref(p.name)} className="player-link" onClick={e => e.stopPropagation()}>
+                        {p.name}
                       </a>
+                      {isTop && <span aria-label="Leader">👑</span>}
                     </div>
                   </td>
-
-                  <td style={{ textAlign:"center", padding:"14px 10px" }}>
-                    <span style={{
-                      fontFamily:font, fontSize:".82rem",
-                      color: empty ? "#2e2e50" : C.yellow,
-                      textShadow: empty ? "none" : `2px 2px 0 ${C.red}, 0 0 14px rgba(255,228,77,0.55)`,
-                    }}>{sort.display(p)}</span>
+                  <td className="score-cell">
+                    <span className={`score ${empty ? "empty" : sortKey}`}>
+                      {!empty && <span aria-hidden="true">{sort.icon}</span>}
+                      {sort.display(p)}
+                    </span>
                   </td>
                 </tr>
               );
@@ -635,34 +370,15 @@ function HomePage({ sortKey, onSortChange }) {
       </div>
 
       {/* LAST WINNER */}
-      <div className="log-anim" style={{
-        ...panelStyle,
-        width:"100%", maxWidth:620,
-        padding:"20px 24px",
-        display:"flex", alignItems:"center", justifyContent:"space-between",
-        gap:16,
-      }}>
+      <div className="card winner-banner pop pop-d2">
+        <Avatar name={last.winner} emoji={last.emoji} size="lg" />
         <div>
-          <div style={{
-            fontFamily:font, fontSize:".42rem",
-            color:"#7777aa", letterSpacing:1, marginBottom:10,
-          }}>
-            🏆 LAST WINNER — MATCH {last.num} · {formatDate(last.date)}
-          </div>
-          <div style={{
-            fontFamily:font, fontSize:"clamp(.7rem,2.5vw,1rem)",
-            color: C.yellow,
-            textShadow:`2px 2px 0 ${C.red}, 0 0 16px rgba(255,228,77,0.5)`,
-            display:"flex", alignItems:"center", gap:14,
-          }}>
-            <span style={{ fontSize:"2.5rem", lineHeight:1 }}>{last.emoji}</span>
-            <a href={playerHref(last.winner)} className="player-link">{last.winner.toUpperCase()}</a>
+          <span className="tag">LAST WINNER · MATCH {last.num} · {formatDate(last.date)}</span>
+          <div className="winner-name">
+            <a href={playerHref(last.winner)} className="player-link">{last.winner}</a>
           </div>
         </div>
-        <div style={{
-          fontFamily:vt, fontSize:"4rem",
-          lineHeight:1, opacity:.15,
-        }}>🏆</div>
+        <span className="trophy" aria-hidden="true">🏆</span>
       </div>
     </>
   );
@@ -673,29 +389,19 @@ function MatchHistoryPage() {
     <>
       <PageHeader subtitle={`${matches.length} MATCHES PLAYED`} />
       <NavMenu page="matches" />
-      <div className="log-anim" style={{ width:"100%", maxWidth:620 }}>
-        <h2 style={sectionTitleStyle}>⭐ MATCH HISTORY</h2>
+      <section className="pop pop-d2">
+        <SectionTitle icon="🎲">Match History</SectionTitle>
         <MatchTimeline list={matches} />
-      </div>
+      </section>
     </>
   );
 }
 
-function StatBox({ label, value }) {
+function StatBox({ label, value, tone }) {
   return (
-    <div style={{
-      flex:"1 1 0", minWidth:110,
-      background:"rgba(255,255,255,0.03)",
-      border:"1px solid rgba(255,255,255,0.08)",
-      borderRadius:3, padding:"12px 10px", textAlign:"center",
-    }}>
-      <div style={{
-        fontFamily:font, fontSize:".9rem", color:C.yellow,
-        textShadow:`2px 2px 0 ${C.red}, 0 0 12px rgba(255,228,77,0.45)`,
-      }}>{value}</div>
-      <div style={{ fontFamily:font, fontSize:".38rem", color:"#7777aa", letterSpacing:1, marginTop:10 }}>
-        {label}
-      </div>
+    <div className={`stat ${tone}`}>
+      <div className="stat-value">{value}</div>
+      <div className="stat-label">{label}</div>
     </div>
   );
 }
@@ -708,9 +414,7 @@ function PlayerPage({ name }) {
       <>
         <PageHeader subtitle="PLAYER NOT FOUND" />
         <NavMenu page="player" />
-        <div style={{ width:"100%", maxWidth:620 }}>
-          <EmptyNote>NO PLAYER NAMED “{name.toUpperCase()}”. PICK ONE FROM THE SCOREBOARD.</EmptyNote>
-        </div>
+        <EmptyNote>No player named “{name}”. Pick one from the scoreboard!</EmptyNote>
       </>
     );
   }
@@ -725,65 +429,40 @@ function PlayerPage({ name }) {
       <PageHeader subtitle="PLAYER PROFILE" />
       <NavMenu page="player" />
 
-      <div style={{ width:"100%", maxWidth:620, display:"flex", flexDirection:"column", gap:28 }}>
+      <a href="#/" className="btn btn-sm back-link">◀ Back to scoreboard</a>
 
-        <a href="#/" className="nav-link" style={{ alignSelf:"flex-start", padding:"6px 0" }}>
-          ◀ BACK TO SCOREBOARD
-        </a>
-
-        {/* PLAYER CARD: name + emoji */}
-        <section className="board-anim" aria-label="Player" style={{
-          ...panelStyle,
-          boxShadow:`0 0 0 2px ${C.red}, 0 0 40px rgba(255,228,77,0.2), 8px 8px 0 #000c`,
-          padding:"24px",
-          display:"flex", flexDirection:"column", gap:20,
-        }}>
-          <div style={{ display:"flex", alignItems:"center", gap:20 }}>
-            <div style={{
-              fontSize:"4rem", lineHeight:1,
-              width:96, height:96, flexShrink:0,
-              display:"flex", alignItems:"center", justifyContent:"center",
-              background:"rgba(255,228,77,0.08)",
-              border:`2px solid rgba(255,228,77,0.4)`,
-              borderRadius:4,
-            }}>{player.emoji}</div>
-            <div style={{ minWidth:0 }}>
-              <div style={{ fontFamily:font, fontSize:".42rem", color:"#7777aa", letterSpacing:1, marginBottom:12 }}>
-                PLAYER
-              </div>
-              <h2 style={{
-                fontFamily:font, fontSize:"clamp(.85rem,3vw,1.3rem)",
-                color:C.yellow, lineHeight:1.5, wordBreak:"break-word",
-                textShadow:`2px 2px 0 ${C.red}, 0 0 18px rgba(255,228,77,0.5)`,
-              }}>
-                {player.name.toUpperCase()}
-              </h2>
-            </div>
+      {/* PLAYER CARD: name + emoji */}
+      <section className="card hero pop pop-d1" aria-label="Player">
+        <div className="hero-top">
+          <Avatar name={player.name} emoji={player.emoji} size="xl" />
+          <div style={{ minWidth:0 }}>
+            <span className="tag">PLAYER</span>
+            <h2 className="hero-name">{player.name}</h2>
           </div>
-          <div style={{ display:"flex", flexWrap:"wrap", gap:10 }}>
-            <StatBox label="RANK"     value={rankLabel} />
-            <StatBox label="WINS"     value={won.length} />
-            <StatBox label="PLAYED"   value={played.length} />
-            <StatBox label="WIN RATE" value={`${winRate}%`} />
-          </div>
-        </section>
+        </div>
+        <div className="stats">
+          <StatBox tone="pink"   label="RANK"     value={rankLabel} />
+          <StatBox tone="yellow" label="WINS"     value={won.length} />
+          <StatBox tone="blue"   label="PLAYED"   value={played.length} />
+          <StatBox tone="green"  label="WIN RATE" value={`${winRate}%`} />
+        </div>
+      </section>
 
-        {/* MATCHES WON */}
-        <section className="log-anim">
-          <h2 style={sectionTitleStyle}>🏆 MATCHES WON ({won.length})</h2>
-          {won.length
-            ? <MatchTimeline list={won} highlight={name} />
-            : <EmptyNote>NO WINS YET. NEXT GAME FOR SURE.</EmptyNote>}
-        </section>
+      {/* MATCHES WON */}
+      <section className="pop pop-d2">
+        <SectionTitle icon="🏆" count={won.length}>Matches Won</SectionTitle>
+        {won.length
+          ? <MatchTimeline list={won} highlight={name} />
+          : <EmptyNote>No wins yet. Next game for sure!</EmptyNote>}
+      </section>
 
-        {/* MATCH HISTORY */}
-        <section className="log-anim">
-          <h2 style={sectionTitleStyle}>⭐ MATCH HISTORY ({played.length})</h2>
-          {played.length
-            ? <MatchTimeline list={played} highlight={name} />
-            : <EmptyNote>NO MATCHES PLAYED YET.</EmptyNote>}
-        </section>
-      </div>
+      {/* MATCH HISTORY */}
+      <section className="pop pop-d2">
+        <SectionTitle icon="🎲" count={played.length}>Match History</SectionTitle>
+        {played.length
+          ? <MatchTimeline list={played} highlight={name} />
+          : <EmptyNote>No matches played yet.</EmptyNote>}
+      </section>
     </>
   );
 }
@@ -795,13 +474,10 @@ export default function App() {
   // Lives here (not in HomePage) so the chosen sort survives visiting a player and coming back.
   const [sortKey, setSortKey] = useState("wins");
   return (
-    <>
-      <GlobalStyles />
-      <Shell>
-        {route.page === "player"  && <PlayerPage key={route.name} name={route.name} />}
-        {route.page === "matches" && <MatchHistoryPage />}
-        {route.page === "home"    && <HomePage sortKey={sortKey} onSortChange={setSortKey} />}
-      </Shell>
-    </>
+    <Shell>
+      {route.page === "player"  && <PlayerPage key={route.name} name={route.name} />}
+      {route.page === "matches" && <MatchHistoryPage />}
+      {route.page === "home"    && <HomePage sortKey={sortKey} onSortChange={setSortKey} />}
+    </Shell>
   );
 }
