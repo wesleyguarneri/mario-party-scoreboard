@@ -109,6 +109,8 @@ function splitDate(date) {
   return { y, m, d };
 }
 const formatDate  = date => { const { y, m, d } = splitDate(date); return `${MONTHS[m-1]} ${d}, ${y}`; };
+// No year: used on the timeline, where the month headings already show it.
+const formatShortDate = date => { const { m, d } = splitDate(date); return `${MONTHS[m-1]} ${d}`; };
 const formatMonth = date => { const { y, m } = splitDate(date); return `${MONTHS_LONG[m-1]} ${y}`; };
 
 
@@ -192,25 +194,23 @@ function MatchRow({ match: m, highlight }) {
   const players = [...m.players].sort((a,b) => a.name.localeCompare(b.name));
   return (
     <div className={`card match-row${won ? " won" : ""}`}>
-      {/* LEFT: winner */}
-      <div className="match-row-winner">
-        <div className="match-meta">
-          <span>Match {m.num}</span>
-          <span aria-hidden="true">·</span>
-          <time dateTime={m.date}>{formatDate(m.date)}</time>
-          {highlight && (
-            <span className={`result ${won ? "win" : "loss"}`}>{won ? "Win" : "Loss"}</span>
-          )}
-        </div>
-        <div className="match-winner">
-          <Avatar emoji={m.emoji} size="sm" />
-          <span className="trophy-sm" aria-label="Winner">🏆</span>
-          <span className="name">
-            {m.winner === highlight
-              ? m.winner
-              : <a href={playerHref(m.winner)} className="player-link">{m.winner}</a>}
-          </span>
-        </div>
+      {/* LEFT: match number + date */}
+      <div className="match-num-block">
+        <span className="match-num-label">MATCH</span>
+        <span className="match-num">{m.num}</span>
+        <time dateTime={m.date} title={formatDate(m.date)} className="match-date">{formatShortDate(m.date)}</time>
+        {highlight && (
+          <span className={`result ${won ? "win" : "loss"}`}>{won ? "WIN" : "LOSS"}</span>
+        )}
+      </div>
+
+      {/* MIDDLE: winner — big emoji with the name tag overlapping its lower half */}
+      <div className="match-winner" aria-label={`Winner: ${m.winner}`}>
+        <span className="match-winner-emoji" aria-hidden="true">{m.emoji}</span>
+        <span className="match-winner-trophy" aria-hidden="true">🏆</span>
+        {m.winner === highlight
+          ? <span className="match-winner-name">{m.winner}</span>
+          : <a href={playerHref(m.winner)} className="match-winner-name">{m.winner}</a>}
       </div>
 
       {/* RIGHT: everyone who played */}

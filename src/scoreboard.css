@@ -396,38 +396,70 @@ a { color: inherit; }
   color: var(--yellow);
 }
 
-/* Every match row is the same fixed height: the winner block is one line,
-   and players always sit in a 2-row grid that adds columns rather than rows,
-   with long names cut off with "…". */
+/* Every match row is the same fixed height: the number and winner blocks have
+   fixed sizes, and players always sit in a 2-row grid that adds columns rather
+   than rows, with long names cut off with "…". */
 .match-row {
   display: flex; align-items: center; gap: 16px;
-  height: 78px;
-  padding: 0 16px;
+  height: 104px;
+  padding: 0 16px 0 12px;
   border-width: 2px;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 4px 0 rgba(0,0,0,0.35);
 }
 .match-row.won { box-shadow: inset 5px 0 0 var(--green), 0 4px 0 rgba(0,0,0,0.35); }
 
-.match-row-winner { flex: 0 0 190px; min-width: 0; }
-.match-meta {
-  display: flex; align-items: center; gap: 6px;
-  font-size: .78rem; font-weight: 800;
-  color: var(--muted);
-  white-space: nowrap; overflow: hidden;
-  margin-bottom: 4px;
+.match-num-block {
+  flex: 0 0 64px;
+  display: flex; flex-direction: column; align-items: center;
+  line-height: 1;
 }
-.result { font-weight: 900; }
+.match-num-label { font-size: .6rem; font-weight: 900; letter-spacing: 2px; color: var(--muted); }
+.match-num {
+  font-family: var(--display); font-size: 2.3rem; line-height: 1;
+  color: var(--ink);
+  margin: 3px 0 2px;
+}
+.match-date { font-size: .72rem; font-weight: 900; letter-spacing: .5px; color: var(--muted); white-space: nowrap; }
+.result { margin-top: 4px; font-size: .62rem; font-weight: 900; letter-spacing: 1px; }
 .result.win  { color: #1f9a4c; }
 .result.loss { color: #c23a3a; }
 
+/* The name tag starts halfway across the emoji and runs past it. */
 .match-winner {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--display); font-size: 1.3rem; letter-spacing: .5px;
-  white-space: nowrap; overflow: hidden;
+  --emoji: 62px;
+  position: relative;
+  flex: 0 0 190px;
+  height: 80px;
 }
-.match-winner .trophy-sm { font-size: 1rem; }
-.match-winner .name { overflow: hidden; text-overflow: ellipsis; }
+.match-winner-emoji {
+  position: absolute; left: 0; top: 0;
+  width: var(--emoji); height: var(--emoji);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.4rem; line-height: 1;
+}
+/* small trophy tilted left, tucked on the emoji's bottom-left corner */
+.match-winner-trophy {
+  position: absolute; left: -6px; top: calc(var(--emoji) - 26px);
+  font-size: 1.5rem; line-height: 1;
+  transform: rotate(-20deg);
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+}
+/* Plain text, no container. A thick paper-coloured outline keeps it readable
+   where it crosses the emoji. */
+.match-winner-name {
+  position: absolute; bottom: 4px; left: calc(var(--emoji) / 2);
+  max-width: calc(100% - var(--emoji) / 2);
+  padding: 4px 4px 0;   /* room for the outline so it isn't clipped */
+  font-family: var(--display); font-size: 1.45rem; letter-spacing: .5px; line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-text-stroke: 6px var(--paper);
+  paint-order: stroke fill;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+a.match-winner-name:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+a.match-winner-name:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 
 .match-row-players {
   flex: 1 1 0; min-width: 0;
@@ -457,13 +489,19 @@ a.pill:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .pill.self   { color: var(--ink); font-weight: 900; box-shadow: inset 0 0 0 2px var(--ink); }
 
 @media (max-width: 540px) {
+  /* number + winner on top, players underneath */
   .match-row {
-    flex-direction: column; align-items: stretch; justify-content: center; gap: 10px;
-    height: 140px; padding: 0 12px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    grid-template-areas: "num winner" "players players";
+    align-content: center; align-items: center;
+    gap: 10px 12px;
+    height: 170px; padding: 0 12px 0 8px;
   }
-  .match-row-winner { flex: 0 0 auto; }
+  .match-num-block { grid-area: num; }
+  .match-winner { grid-area: winner; flex: none; }
   .match-row-players {
-    flex: 0 0 auto;
+    grid-area: players;
     border-left: none; padding-left: 0;
     border-top: 2px solid #ece9f5; padding-top: 10px;
   }
