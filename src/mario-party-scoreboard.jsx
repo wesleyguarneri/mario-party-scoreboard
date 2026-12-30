@@ -204,10 +204,12 @@ function MatchRow({ match: m, highlight }) {
         )}
       </div>
 
-      {/* MIDDLE: winner — big emoji with the name tag overlapping its lower half */}
+      {/* MIDDLE: winner — big emoji (trophy on its corner) with the name beside it */}
       <div className="match-winner" aria-label={`Winner: ${m.winner}`}>
-        <span className="match-winner-emoji" aria-hidden="true">{m.emoji}</span>
-        <span className="match-winner-trophy" aria-hidden="true">🏆</span>
+        <span className="match-winner-emoji" aria-hidden="true">
+          {m.emoji}
+          <span className="match-winner-trophy">🏆</span>
+        </span>
         {m.winner === highlight
           ? <span className="match-winner-name">{m.winner}</span>
           : <a href={playerHref(m.winner)} className="match-winner-name">{m.winner}</a>}

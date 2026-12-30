@@ -4,7 +4,7 @@
 
 :root {
   --ink:     #22204f;   /* outlines, shadows, body text */
-  --paper:   #fffdf5;
+  --paper:   #fcf8ef;   /* soft cream: warmer and less bright than white against the purple */
   --sky:     #4fc0ff;
   --sky-2:   #2b8cf2;
   --red:     #ff4f4f;
@@ -13,7 +13,8 @@
   --blue:    #3d7bff;
   --pink:    #ff6fb5;
   --purple:  #9b6bff;
-  --muted:   #6f6c9c;
+  --muted:   #625e92;
+  --tint:    #efe8d8;   /* chips and dividers on paper */
 
   --display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --body:    'Nunito', system-ui, sans-serif;
@@ -138,7 +139,7 @@ a { color: inherit; }
   margin-top: 16px;
   font-weight: 900; font-size: .95rem; letter-spacing: 2px;
   color: var(--ink);
-  background: #fff;
+  background: var(--paper);
   border: var(--outline);
   border-radius: 999px;
   padding: 5px 16px;
@@ -177,7 +178,7 @@ a { color: inherit; }
   font-family: var(--display);
   font-size: 1.05rem; letter-spacing: 1px;
   color: var(--ink);
-  background: #fff;
+  background: var(--paper);
   border: var(--outline);
   border-radius: 999px;
   box-shadow: 0 5px 0 var(--ink);
@@ -205,7 +206,7 @@ a { color: inherit; }
 }
 .segmented {
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: #fff;
+  background: var(--paper);
   border: var(--outline);
   border-radius: 999px;
   padding: 3px;
@@ -220,7 +221,7 @@ a { color: inherit; }
   padding: 6px 14px 4px;
   cursor: pointer;
 }
-.segmented button:hover { background: #f1eff8; }
+.segmented button:hover { background: var(--tint); }
 .segmented button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .segmented button.active { background: var(--yellow); }
 @media (max-width: 540px) {
@@ -257,7 +258,7 @@ a { color: inherit; }
 .rank-badge.r1 { background: linear-gradient(#ffe36b, #ffbf1f); }
 .rank-badge.r2 { background: linear-gradient(#f4f6fb, #c7cde0); }
 .rank-badge.r3 { background: linear-gradient(#ffc38d, #e48c45); }
-.rank-badge.none { background: #eee; color: var(--muted); }
+.rank-badge.none { background: var(--tint); color: var(--muted); }
 
 /* ─── SCOREBOARD ──────────────────────────────────────────────────────────── */
 
@@ -276,16 +277,16 @@ a { color: inherit; }
   text-align: center;
 }
 .board th.left { text-align: left; padding-left: 18px; }
-.board td { padding: 10px; text-align: center; border-bottom: 2px dashed #e5e2f3; }
+.board td { padding: 10px; text-align: center; border-bottom: 2px dashed var(--tint); }
 .board tr:last-child td { border-bottom: none; }
 .board td.player-cell { text-align: left; padding-left: 18px; }
 .board td.rank-cell { width: 80px; }
 .board td.score-cell { width: 120px; }
 
 .player-row { cursor: pointer; transition: background .15s; animation: popIn .45s both; }
-.player-row:hover { background: #fff3c2; }
+.player-row:hover { background: #fbf0cc; }
 .player-row:hover .avatar { animation: wiggle .4s ease-in-out; }
-.player-row.leader { background: #fff8d6; }
+.player-row.leader { background: #fbf1d0; }
 
 .player-name {
   display: flex; align-items: center; gap: 12px;
@@ -307,7 +308,7 @@ a { color: inherit; }
 .score.wins   { background: var(--yellow); }
 .score.played { background: #bfe0ff; }
 .score.rate   { background: #b8f0cb; }
-.score.empty  { background: #eeedf5; color: var(--muted); box-shadow: none; }
+.score.empty  { background: var(--tint); color: var(--muted); box-shadow: none; }
 
 /* ─── LAST WINNER ─────────────────────────────────────────────────────────── */
 
@@ -360,7 +361,7 @@ a { color: inherit; }
   -webkit-text-stroke: 0;
   text-shadow: none;
   color: var(--ink);
-  background: #fff;
+  background: var(--paper);
   border: var(--outline);
   border-radius: 999px;
   padding: 2px 10px 0;
@@ -425,37 +426,30 @@ a { color: inherit; }
 .result.win  { color: #1f9a4c; }
 .result.loss { color: #c23a3a; }
 
-/* The name tag starts halfway across the emoji and runs past it. */
+/* winner: big emoji on the left, name just to its right */
 .match-winner {
-  --emoji: 62px;
-  position: relative;
-  flex: 0 0 190px;
-  height: 80px;
+  flex: 0 0 210px; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
 }
 .match-winner-emoji {
-  position: absolute; left: 0; top: 0;
-  width: var(--emoji); height: var(--emoji);
+  position: relative;
+  flex-shrink: 0;
+  width: 58px; height: 58px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 3.4rem; line-height: 1;
+  font-size: 3.1rem; line-height: 1;
 }
 /* small trophy tilted left, tucked on the emoji's bottom-left corner */
 .match-winner-trophy {
-  position: absolute; left: -6px; top: calc(var(--emoji) - 26px);
-  font-size: 1.5rem; line-height: 1;
+  position: absolute; left: -8px; bottom: -4px;
+  font-size: 1.4rem; line-height: 1;
   transform: rotate(-20deg);
   filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
 }
-/* Plain text, no container. A thick paper-coloured outline keeps it readable
-   where it crosses the emoji. */
 .match-winner-name {
-  position: absolute; bottom: 4px; left: calc(var(--emoji) / 2);
-  max-width: calc(100% - var(--emoji) / 2);
-  padding: 4px 4px 0;   /* room for the outline so it isn't clipped */
-  font-family: var(--display); font-size: 1.45rem; letter-spacing: .5px; line-height: 1;
+  min-width: 0;
+  font-family: var(--display); font-size: 1.6rem; letter-spacing: .5px; line-height: 1.1;
   color: var(--ink);
   text-decoration: none;
-  -webkit-text-stroke: 6px var(--paper);
-  paint-order: stroke fill;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 a.match-winner-name:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
@@ -468,7 +462,7 @@ a.match-winner-name:focus-visible { outline: 3px solid var(--blue); outline-offs
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 4px 6px;
-  border-left: 2px solid #ece9f5;
+  border-left: 2px solid var(--tint);
   padding-left: 16px;
 }
 
@@ -477,13 +471,13 @@ a.match-winner-name:focus-visible { outline: 3px solid var(--blue); outline-offs
   font-size: .85rem; font-weight: 700; line-height: 24px;
   color: #4a4775;
   text-decoration: none;
-  background: #f1eff8;
+  background: var(--tint);
   border-radius: 8px;
   padding: 0 9px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: background .12s;
 }
-a.pill:hover { background: #e4e0f3; color: var(--ink); }
+a.pill:hover { background: #e5dbc4; color: var(--ink); }
 a.pill:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .pill.winner { background: #ffeaa0; color: var(--ink); font-weight: 900; }
 .pill.self   { color: var(--ink); font-weight: 900; box-shadow: inset 0 0 0 2px var(--ink); }
@@ -503,7 +497,7 @@ a.pill:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
   .match-row-players {
     grid-area: players;
     border-left: none; padding-left: 0;
-    border-top: 2px solid #ece9f5; padding-top: 10px;
+    border-top: 2px solid var(--tint); padding-top: 10px;
   }
 }
 
