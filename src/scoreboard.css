@@ -24,13 +24,21 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { background: #0d0020; }   /* matches the gradient's edges for overscroll */
+
 body {
   font-family: var(--body);
   font-weight: 800;
   color: var(--ink);
-  background: linear-gradient(135deg, #0d0020 0%, #1c0040 22%, #0a1a50 50%, #001835 78%, #0d0020 100%);
-  background-attachment: fixed;
   min-height: 100vh;
+}
+
+/* The gradient sits on its own fixed layer behind the page. `background-attachment: fixed`
+   is ignored by mobile Safari, which stretches the gradient over the whole (very tall) page. */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(135deg, #0d0020 0%, #1c0040 22%, #0a1a50 50%, #001835 78%, #0d0020 100%);
 }
 
 a { color: inherit; }
@@ -82,7 +90,7 @@ a { color: inherit; }
 }
 
 /* soft coloured glows over the gradient */
-.glows { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.glows { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 .glow { position: absolute; border-radius: 50%; animation: glowPulse 7s ease-in-out infinite; }
 .g1 { top: -12%; left: -8%;  width: 55%; height: 55%; background: radial-gradient(circle, rgba(150,0,255,0.22) 0%, transparent 68%); }
 .g2 { bottom: -8%; right: -6%; width: 52%; height: 52%; background: radial-gradient(circle, rgba(0,100,255,0.2) 0%, transparent 68%); animation-delay: 2s; }
@@ -110,7 +118,6 @@ a { color: inherit; }
   color: var(--yellow);
   -webkit-text-stroke: 3px var(--ink);
   paint-order: stroke fill;
-  text-shadow: 0 6px 0 var(--ink);
   letter-spacing: 1px;
 }
 .title-bottom {
@@ -139,7 +146,32 @@ a { color: inherit; }
 
 /* ─── BUTTONS: nav, sort, back ────────────────────────────────────────────── */
 
-.nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+/* main menu: two big tabs, always side by side */
+.nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nav-tab {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--display); font-size: 1.3rem; letter-spacing: 1px;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+  border: 3px solid rgba(255,255,255,0.35);
+  border-radius: 16px;
+  padding: 14px 10px 12px;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.nav-tab:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.6); }
+.nav-tab:active { transform: translateY(2px); }
+.nav-tab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.nav-tab.active {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--ink);
+  box-shadow: 0 5px 0 rgba(0,0,0,0.45);
+}
+@media (max-width: 540px) {
+  .nav-tab { font-size: 1.05rem; padding: 12px 6px 10px; gap: 6px; }
+}
 
 .btn {
   font-family: var(--display);
@@ -162,34 +194,55 @@ a { color: inherit; }
 .btn-sm { font-size: .85rem; padding: 6px 14px 5px; box-shadow: 0 4px 0 var(--ink); }
 .btn-sm:hover { box-shadow: 0 6px 0 var(--ink); }
 
+/* sort: one line at every width: a label plus a 3-way segmented control */
 .sort-bar {
-  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px;
-  margin-bottom: -6px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  margin-bottom: -8px;
 }
 .sort-label {
-  font-weight: 900; font-size: .8rem; letter-spacing: 2px; color: #fff;
-  text-shadow: 0 2px 0 var(--ink);
-  margin-right: 2px;
+  flex-shrink: 0;
+  font-weight: 900; font-size: .75rem; letter-spacing: 2px; color: rgba(255,255,255,0.8);
+}
+.segmented {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  background: #fff;
+  border: var(--outline);
+  border-radius: 999px;
+  padding: 3px;
+}
+.segmented button {
+  font-family: var(--display); font-size: .85rem; letter-spacing: .5px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px 4px;
+  cursor: pointer;
+}
+.segmented button:hover { background: #f1eff8; }
+.segmented button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.segmented button.active { background: var(--yellow); }
+@media (max-width: 540px) {
+  .segmented { flex: 1; }
+  .segmented button { padding: 6px 6px 4px; }
+  .sort-long { display: none; }
 }
 
 .back-link { align-self: flex-start; }
 
 /* ─── AVATARS & BADGES ────────────────────────────────────────────────────── */
 
+/* A player's avatar is just their emoji. The fixed box keeps names lined up. */
 .avatar {
-  --c: var(--blue);
   flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--c);
-  background-image: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0 18%, transparent 19%);
-  border: var(--outline);
-  border-radius: 50%;
   line-height: 1;
 }
-.avatar-sm { width: 30px; height: 30px; font-size: .95rem; border-width: 2.5px; }
-.avatar-md { width: 44px; height: 44px; font-size: 1.35rem; }
-.avatar-lg { width: 64px; height: 64px; font-size: 2rem; }
-.avatar-xl { width: 112px; height: 112px; font-size: 3.6rem; border-width: 4px; box-shadow: 0 6px 0 var(--ink); }
+.avatar-sm { width: 26px; height: 26px; font-size: 1.35rem; }
+.avatar-md { width: 40px; height: 40px; font-size: 2rem; }
+.avatar-lg { width: 64px; height: 64px; font-size: 3.2rem; }
+.avatar-xl { width: 112px; height: 112px; font-size: 5.5rem; filter: drop-shadow(0 5px 0 rgba(0,0,0,0.18)); }
 
 .rank-badge {
   display: inline-block; min-width: 52px;
@@ -283,6 +336,8 @@ a { color: inherit; }
   border-radius: 999px;
   padding: 3px 10px;
 }
+@media (max-width: 420px) { .winner-banner .trophy { display: none; } }
+.winner-meta { font-size: .85rem; font-weight: 900; margin-top: 6px; color: #5a4a12; }
 .winner-name {
   font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.2rem);
   margin-top: 6px; line-height: 1;

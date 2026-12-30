@@ -1,44 +1,24 @@
 import { useState, useEffect } from "react";
 import "./scoreboard.css";
+import playersData from "./data/players.json";
+import matchesData from "./data/matches.json";
 
-const players = [
-  { name: "Birdo",    emoji: "💅", color: "#ff6fb5", wins: [1,1,0,0,0,0] },
-  { name: "The King", emoji: "👑", color: "#ffc928", wins: [0,0,1,0,0,0] },
-  { name: "Swanson",  emoji: "🙈", color: "#ff8c42", wins: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1] },
-  { name: "Dylan",    emoji: "🐸", color: "#3ccf6e", wins: [0,0,0,0,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1] },
-  { name: "Noah",     emoji: "🦖", color: "#22c3b5", wins: [0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,1] },
-  { name: "Wesley",   emoji: "🍄", color: "#ff5a5a", wins: [0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1] },
-  { name: "Evan",     emoji: "💰", color: "#4b8bff", wins: [0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,1] },
-  { name: "Mercy",    emoji: "🥫", color: "#a66cff", wins: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
-  { name: "Sabrina",  emoji: "🐻", color: "#c08457", wins: [0,0,0,0,0,0,0,0,0,0] },
-];
+// Data lives in src/data/*.json — see README for how to add a match.
+const players = playersData;
+const PLAYER_BY_NAME = Object.fromEntries(players.map(p => [p.name, p]));
+const emojiOf = name => PLAYER_BY_NAME[name]?.emoji ?? "❓";
+const colorOf = name => PLAYER_BY_NAME[name]?.color ?? "#3d7bff";
 
-const matches = [
-  { num: 1,  date: "2026-04-02", winner: "Birdo",    emoji: "💅", players: [{ name:"Wesley", emoji:"🍄" }, { name:"Noah", emoji:"🦖" }, { name:"Evan", emoji:"💰" }, { name:"Birdo", emoji:"💅" }] },
-  { num: 2,  date: "2026-04-13", winner: "Birdo",    emoji: "💅", players: [{ name:"Birdo", emoji:"💅" }, { name:"Evan", emoji:"💰" }, { name:"Wesley", emoji:"🍄" }, { name:"Swanson", emoji:"🙈" }] },
-  { num: 3,  date: "2026-04-30", winner: "The King", emoji: "👑", players: [{ name:"Evan", emoji:"💰" }, { name:"Wesley", emoji:"🍄" }, { name:"The King", emoji:"👑" }, { name:"Swanson", emoji:"🙈" }] },
-  { num: 4,  date: "2026-05-05", winner: "Swanson",  emoji: "🙈", players: [{ name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }] },
-  { num: 5,  date: "2026-05-09", winner: "Dylan",    emoji: "🐸", players: [{ name:"Birdo", emoji:"💅" }, { name:"Wesley", emoji:"🍄" }, { name:"Evan", emoji:"💰" }, { name:"Dylan", emoji:"🐸" }] },
-  { num: 6,  date: "2026-05-13", winner: "Noah",     emoji: "🦖", players: [{ name:"Birdo", emoji:"💅" }, { name:"Wesley", emoji:"🍄" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }] },
-  { num: 7,  date: "2026-05-19", winner: "Dylan",    emoji: "🐸", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 8,  date: "2026-05-20", winner: "Dylan",    emoji: "🐸", players: [{ name:"Birdo", emoji:"💅" }, { name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }] },
-  { num: 9,  date: "2026-05-20", winner: "Evan",     emoji: "💰", players: [{ name:"Birdo", emoji:"💅" }, { name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }] },
-  { num: 10, date: "2026-05-21", winner: "Wesley",  emoji: "🍄", players: [{ name:"Noah", emoji:"🦖" }, { name:"Sabrina", emoji:"🐻" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 11, date: "2026-05-21", winner: "Noah",    emoji: "🦖", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Sabrina", emoji:"🐻" }, { name:"Swanson", emoji:"🙈" }] },
-  { num: 12, date: "2026-05-27", winner: "Dylan",   emoji: "🐸", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Noah", emoji:"🦖" }, { name:"Sabrina", emoji:"🐻" }, { name:"Swanson", emoji:"🙈" }] },
-  { num: 13, date: "2026-06-01", winner: "Dylan",   emoji: "🐸", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 14, date: "2026-06-02", winner: "Evan",    emoji: "💰", players: [{ name:"Evan", emoji:"💰" }, { name:"Sabrina", emoji:"🐻" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 15, date: "2026-06-04", winner: "Evan",    emoji: "💰", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 16, date: "2026-06-09", winner: "Noah",    emoji: "🦖", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 17, date: "2026-06-11", winner: "Evan",    emoji: "💰", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 18, date: "2026-06-26", winner: "Evan",    emoji: "💰", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 19, date: "2026-06-26", winner: "Noah",    emoji: "🦖", players: [{ name:"Birdo", emoji:"💅" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }] },
-  { num: 20, date: "2026-06-29", winner: "Dylan",   emoji: "🐸", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }] },
-  { num: 21, date: "2026-09-13", winner: "Swanson", emoji: "🙈", players: [{ name:"Evan", emoji:"💰" }, { name:"Mercy", emoji:"🥫" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 22, date: "2026-10-21", winner: "Evan",    emoji: "💰", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 23, date: "2026-11-13", winner: "Wesley",  emoji: "🍄", players: [{ name:"Evan", emoji:"💰" }, { name:"Noah", emoji:"🦖" }, { name:"Swanson", emoji:"🙈" }, { name:"Wesley", emoji:"🍄" }] },
-  { num: 24, date: "2026-12-27", winner: "Evan",    emoji: "💰", players: [{ name:"Dylan", emoji:"🐸" }, { name:"Evan", emoji:"💰" }, { name:"Mercy", emoji:"🥫" }, { name:"Wesley", emoji:"🍄" }] },
-];
+// The JSON lists players by name only; fill in emojis here so the UI has them handy.
+const matches = [...matchesData]
+  .sort((a, b) => a.match - b.match)
+  .map(m => ({
+    num: m.match,
+    date: m.date,
+    winner: m.winner,
+    emoji: emojiOf(m.winner),
+    players: m.players.map(name => ({ name, emoji: emojiOf(name) })),
+  }));
 
 const rankLabels = ["1ST","2ND","3RD","4TH","5TH","6TH","7TH","8TH","9TH","10TH"];
 
@@ -59,7 +39,7 @@ const SORTS = {
     display: p => p.totalWins,
   },
   played: {
-    label:"GAMES PLAYED", column:"PLAYED", icon:"🎲",
+    label:<><span className="sort-long">GAMES </span>PLAYED</>, column:"PLAYED", icon:"🎲",
     value: p => p.played,
     tiebreak: (a, b) => b.totalWins - a.totalWins,
     display: p => p.played,
@@ -134,12 +114,9 @@ const formatMonth = date => { const { y, m } = splitDate(date); return `${MONTHS
 
 // ─── SHARED UI ───────────────────────────────────────────────────────────────
 
-const PLAYER_BY_NAME = Object.fromEntries(players.map(p => [p.name, p]));
-const colorOf = name => PLAYER_BY_NAME[name]?.color ?? "#3d7bff";
-
-function Avatar({ name, emoji, size = "md" }) {
+function Avatar({ emoji, size = "md" }) {
   return (
-    <span className={`avatar avatar-${size}`} style={{ "--c": colorOf(name) }} aria-hidden="true">
+    <span className={`avatar avatar-${size}`} aria-hidden="true">
       {emoji}
     </span>
   );
@@ -184,7 +161,7 @@ function NavMenu({ page }) {
     <nav aria-label="Main menu" className="nav pop pop-d1">
       {items.map(it => (
         <a key={it.href} href={it.href}
-           className={`btn${it.active ? " active" : ""}`}
+           className={`nav-tab${it.active ? " active" : ""}`}
            aria-current={it.active ? "page" : undefined}>
           {it.label}
         </a>
@@ -226,7 +203,7 @@ function MatchRow({ match: m, highlight }) {
           )}
         </div>
         <div className="match-winner">
-          <Avatar name={m.winner} emoji={m.emoji} size="sm" />
+          <Avatar emoji={m.emoji} size="sm" />
           <span className="trophy-sm" aria-label="Winner">🏆</span>
           <span className="name">
             {m.winner === highlight
@@ -299,14 +276,16 @@ function SortControl({ sortKey, onChange }) {
   return (
     <div role="group" aria-label="Sort scoreboard by" className="sort-bar pop pop-d1">
       <span className="sort-label">SORT BY</span>
-      {Object.entries(SORTS).map(([key, s]) => (
-        <button key={key} type="button"
-          className={`btn btn-sm${key === sortKey ? " active" : ""}`}
-          aria-pressed={key === sortKey}
-          onClick={() => onChange(key)}>
-          {s.label}
-        </button>
-      ))}
+      <div className="segmented">
+        {Object.entries(SORTS).map(([key, s]) => (
+          <button key={key} type="button"
+            className={key === sortKey ? "active" : undefined}
+            aria-pressed={key === sortKey}
+            onClick={() => onChange(key)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -348,7 +327,7 @@ function HomePage({ sortKey, onSortChange }) {
                   <td className="rank-cell"><RankBadge rank={p.rank} none={p.score < 0} /></td>
                   <td className="player-cell">
                     <div className="player-name">
-                      <Avatar name={p.name} emoji={p.emoji} />
+                      <Avatar emoji={p.emoji} />
                       {/* A real link so the row is reachable by keyboard and can open in a new tab. */}
                       <a href={playerHref(p.name)} className="player-link" onClick={e => e.stopPropagation()}>
                         {p.name}
@@ -371,12 +350,13 @@ function HomePage({ sortKey, onSortChange }) {
 
       {/* LAST WINNER */}
       <div className="card winner-banner pop pop-d2">
-        <Avatar name={last.winner} emoji={last.emoji} size="lg" />
+        <Avatar emoji={last.emoji} size="lg" />
         <div>
-          <span className="tag">LAST WINNER · MATCH {last.num} · {formatDate(last.date)}</span>
+          <span className="tag">LAST WINNER</span>
           <div className="winner-name">
             <a href={playerHref(last.winner)} className="player-link">{last.winner}</a>
           </div>
+          <div className="winner-meta">Match {last.num} · {formatDate(last.date)}</div>
         </div>
         <span className="trophy" aria-hidden="true">🏆</span>
       </div>
@@ -434,7 +414,7 @@ function PlayerPage({ name }) {
       {/* PLAYER CARD: name + emoji */}
       <section className="card hero pop pop-d1" aria-label="Player">
         <div className="hero-top">
-          <Avatar name={player.name} emoji={player.emoji} size="xl" />
+          <Avatar emoji={player.emoji} size="xl" />
           <div style={{ minWidth:0 }}>
             <span className="tag">PLAYER</span>
             <h2 className="hero-name">{player.name}</h2>
